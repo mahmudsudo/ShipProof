@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ShipProof verification API (allowlisted public hosts only)
+Parameters:
+  DashboardOrigin:
+    Type: String
+    Description: Exact HTTPS origin of the Amplify dashboard
+  AllowedHosts:
+    Type: String
+    Description: Comma-separated public hostnames to verify
+Resources:
+  Verifier:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: lambda.handler
+      CodeUri: .
+      Timeout: 60
+      MemorySize: 256
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          ALLOWED_HOSTS: !Ref AllowedHosts
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - !Ref DashboardOrigin
+          AllowMethods:
+            - POST
+            - GET
+          AllowHeaders:
+            - content-type
+Outputs:
+  ApiUrl:
+    Value: !GetAtt VerifierUrl.FunctionUrl
